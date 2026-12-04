@@ -23,11 +23,11 @@ class CarPlaySizeTest {
     }
 
     @Test
-    fun `physical length keeps 25 mm steps between the old 50 mm ones`() {
-        // #489: 225 mm sat between the old 200 and 250 mm choices.
+    fun `physical length keeps the earlier 25 mm choices on the 5 mm grid`() {
+        // #489/#913: the grid is 5 mm and every earlier 25 mm choice is still on it.
         assertEquals(225, AirPlayDisplaySettings.sanitizeWidthPhysicalMm(225))
-        assertEquals(225, AirPlayDisplaySettings.sanitizeWidthPhysicalMm(231))
-        assertEquals(250, AirPlayDisplaySettings.sanitizeWidthPhysicalMm(240))
-        assertEquals(5, AirPlayDisplaySettings.widthPhysicalMmProgress(225))
+        assertEquals(230, AirPlayDisplaySettings.sanitizeWidthPhysicalMm(231))
+        assertEquals(240, AirPlayDisplaySettings.sanitizeWidthPhysicalMm(240))
+        assertEquals(25, AirPlayDisplaySettings.widthPhysicalMmProgress(225))
     }
 }

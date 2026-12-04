@@ -158,6 +158,9 @@ class CarPlayControllerTouchQueueTest {
                     "0:1@${px(finger(7, 21))} 1:1@${px(finger(3, 21))}",
                     "0:1@${px(finger(7, 41))} 1:1@${px(finger(3, 41))}",
                     "0:1@${px(finger(7, 42))} 1:0@${px(finger(3, 42))}",
+                    // The first move queued after the lift is flushed on its own batch boundary,
+                    // even when it lands on the same pixel the lift already carried.
+                    "0:1@${px(finger(7, 43))}",
                     "0:1@${px(finger(7, 62))}",
                     "0:0@${px(finger(7, 63))}",
                 ),

@@ -4,8 +4,10 @@ import android.media.AudioTrack
 import android.os.SystemClock
 import com.shilapi.xcertplay.media.AudioChannelMapper
 import com.shilapi.xcertplay.media.AudioFocusCoordinator
+import com.shilapi.xcertplay.media.EnforcedAudioChannel
 import com.shilapi.xcertplay.media.MediaAudioBuffer
 import com.shilapi.xcertplay.media.MediaClockTrim
+import com.shilapi.xcertplay.media.PioneerUsbRoute
 import java.io.DataOutputStream
 import java.math.BigInteger
 import java.net.InetAddress
@@ -112,9 +114,10 @@ class BufferedMusicClockTrimTest {
 
     private class RendererWithModelledDecoder(format: AudioFormat, startMs: Int, drift: Double, reports: MutableList<String>) {
         private val type = Class.forName("com.shilapi.xcertplay.media.AudioRenderer")
-        private val renderer = type.declaredConstructors.single { it.parameterCount == 13 }.apply { isAccessible = true }
-            .newInstance(format, false, false, 0, 0, AudioFocusCoordinator(null, false), 0, startMs,
-                { line: String -> reports += line }, 0L, false, null, false)
+        private val renderer = type.declaredConstructors.single { it.parameterCount == 17 }.apply { isAccessible = true }
+            .newInstance(format, false, EnforcedAudioChannel.NORMAL, false, 0, 0, AudioFocusCoordinator(null, false),
+                0, startMs, { line: String -> reports += line }, 0L, false, null, false,
+                PioneerUsbRoute.USB_TOKEN, false, { false })
         private val createdMs = SystemClock.uptimeMillis()
         private val packets: LinkedBlockingQueue<*>
         private val track: AudioTrack

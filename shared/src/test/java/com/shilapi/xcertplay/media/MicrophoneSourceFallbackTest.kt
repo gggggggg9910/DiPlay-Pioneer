@@ -118,7 +118,9 @@ class MicrophoneSourceFallbackTest {
         sink.onMicrophoneStarted(AudioStreamId(101, "telephony"), config("telephony"))
         assertEquals(listOf(MediaRecorder.AudioSource.VOICE_COMMUNICATION), RecorderBuilder.attempts)
         assertNull(captured.get())
-        assertEquals(AudioManager.MODE_RINGTONE, context.getSystemService(AudioManager::class.java).mode)
+        // The failed start withdraws DiPlay's mode request with MODE_NORMAL (#987); the bare
+        // shadow has no other process's request to fall back to, so NORMAL is what remains.
+        assertEquals(AudioManager.MODE_NORMAL, context.getSystemService(AudioManager::class.java).mode)
         assertTrue(ShadowAudioEffect.getAudioEffects().isEmpty())
     }
 

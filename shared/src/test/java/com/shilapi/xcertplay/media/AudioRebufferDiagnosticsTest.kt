@@ -39,13 +39,14 @@ class AudioRebufferDiagnosticsTest {
             .build()
 
         val type = Class.forName("com.shilapi.xcertplay.media.AudioRenderer")
-        val renderer = type.declaredConstructors.single { it.parameterCount == 13 }
+        val renderer = type.declaredConstructors.single { it.parameterCount == 17 }
             .apply { isAccessible = true }
             .newInstance(
                 AudioFormat(AudioCodecKind.LPCM, 48_000, 2, 96, "media"),
-                false, false, 0, 0,
+                false, EnforcedAudioChannel.NORMAL, false, 0, 0,
                 AudioFocusCoordinator(null, false, false),
-                0, 500, { msg: String -> reports.add(msg) }, 0L, false, null, false
+                0, 500, { msg: String -> reports.add(msg) }, 0L, false, null, false,
+                PioneerUsbRoute.USB_TOKEN, false, { false }
             )
 
         fun set(name: String, value: Any?) = type.getDeclaredField(name).apply { isAccessible = true }.set(renderer, value)
@@ -112,13 +113,14 @@ class AudioRebufferDiagnosticsTest {
             .build()
 
         val type = Class.forName("com.shilapi.xcertplay.media.AudioRenderer")
-        val renderer = type.declaredConstructors.single { it.parameterCount == 13 }
+        val renderer = type.declaredConstructors.single { it.parameterCount == 17 }
             .apply { isAccessible = true }
             .newInstance(
                 AudioFormat(AudioCodecKind.LPCM, 48_000, 2, 96, "media"),
-                false, false, 0, 0,
+                false, EnforcedAudioChannel.NORMAL, false, 0, 0,
                 AudioFocusCoordinator(null, false, false),
-                0, 500, { msg: String -> reports.add(msg) }, 0L, false, null, false
+                0, 500, { msg: String -> reports.add(msg) }, 0L, false, null, false,
+                PioneerUsbRoute.USB_TOKEN, false, { false }
             )
 
         fun set(name: String, value: Any?) = type.getDeclaredField(name).apply { isAccessible = true }.set(renderer, value)

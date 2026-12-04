@@ -54,18 +54,19 @@ class AudioCodecOutputReleaseTest {
         val type = Class.forName("com.shilapi.xcertplay.media.AudioRenderer")
         val constructor = type.declaredConstructors.single { !it.isSynthetic }.apply { isAccessible = true }
         val arguments = mutableListOf<Any?>(
-            AudioFormat(AudioCodecKind.AAC_LC, 48_000, 2, 96, audioType), false, false, 0, 0,
-            AudioFocusCoordinator(null, false, false), 0, 500,
+            AudioFormat(AudioCodecKind.AAC_LC, 48_000, 2, 96, audioType), false, EnforcedAudioChannel.NORMAL, false,
+            0, 0, AudioFocusCoordinator(null, false, false), 0, 500, { _: String -> },
         )
         constructor.parameterTypes.drop(arguments.size).forEach { parameter ->
             arguments.add(when (parameter) {
                 Long::class.javaPrimitiveType -> 0L
                 Boolean::class.javaPrimitiveType -> false
                 EchoReference::class.java -> null
+                String::class.java -> ""
                 else -> {
-                    check(parameter.name == "kotlin.jvm.functions.Function1") { "Unexpected renderer parameter: $parameter" }
-                    val report: (String) -> Unit = {}
-                    report
+                    check(parameter.name == "kotlin.jvm.functions.Function0") { "Unexpected renderer parameter: $parameter" }
+                    val ready: () -> Boolean = { false }
+                    ready
                 }
             })
         }

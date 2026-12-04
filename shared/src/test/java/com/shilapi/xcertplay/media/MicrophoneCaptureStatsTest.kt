@@ -108,20 +108,22 @@ class MicrophoneCaptureStatsTest {
         assertTrue(reports.single().contains("routedDeviceType=unknown"))
     }
 
-    @Test fun onlyASilentWindowAsksWhatElseIsRecording() {
+    @Test fun theSilenceProbeRunsForHealthyAndSilentWindowsAlike() {
         var now = 0L
         var asked = 0
         val reports = mutableListOf<String>()
         val stats = MicrophoneCaptureStats(config, reports::add) { now }
         stats.level(byteArrayOf(0x00, 0xc0.toByte()))
         now = 5_000_000_000
+        // Healthy peaks still ask: a concurrently-running OEM assistant degrades the shared input
+        // path even while the capture itself looks fine.
         stats.flush(silence = { asked++; "audioMode=3 otherRecordings=none" })
-        assertEquals(0, asked)
-        assertTrue(reports.last().endsWith("peakDbfs=-6 ended=false"))
+        assertEquals(1, asked)
+        assertTrue(reports.last().endsWith("peakDbfs=-6 audioMode=3 otherRecordings=none ended=false"))
         stats.level(ByteArray(960))
         now += 5_000_000_000
         stats.flush(silence = { asked++; "audioMode=3 otherRecordings=none" })
-        assertEquals(1, asked)
+        assertEquals(2, asked)
         assertTrue(reports.last().endsWith("peakDbfs=silent audioMode=3 otherRecordings=none ended=false"))
         stats.flush(ended = true, silence = { throw SecurityException("audio service refused") })
         assertTrue(reports.last().endsWith("peakDbfs=silent ended=true"))

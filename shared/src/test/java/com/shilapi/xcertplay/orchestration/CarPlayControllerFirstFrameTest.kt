@@ -13,7 +13,9 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [29], manifest = Config.NONE)
 class CarPlayControllerFirstFrameTest {
-    @Test fun wiredMainFrameReachesTheHostButRetiredSessionsDoNot() {
+    @Test fun wiredFrameCallbacksStayInsideTheController() {
+        // Wired first-frame handling lives in the render-side stats and the wired start watchdog;
+        // the host uiListener receives frame callbacks only for wireless sessions.
         val frames = mutableListOf<AirPlaySession>()
         val controller = controller(frames)
         val active = session()
@@ -25,10 +27,10 @@ class CarPlayControllerFirstFrameTest {
             listener.onVideoFrameRendered(stale)
             assertTrue(frames.isEmpty())
             listener.onVideoFrameRendered(active)
-            assertEquals(listOf(active), frames)
+            assertTrue(frames.isEmpty())
             active.close()
             listener.onVideoFrameRendered(active)
-            assertEquals(listOf(active), frames)
+            assertTrue(frames.isEmpty())
         } finally {
             stale.close()
             active.close()

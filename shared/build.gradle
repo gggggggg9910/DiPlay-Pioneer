@@ -48,6 +48,16 @@ dependencies {
     testImplementation 'org.robolectric:robolectric:4.17'
 }
 
+// Robolectric's test environment instantiates a Conscrypt provider before each test. The Android
+// variant carried for the device ships only Android ABI natives, so on the JVM that single
+// initialization fails with UnsatisfiedLinkError and takes every Robolectric test in this module
+// down with it. Tests get Robolectric's own Conscrypt, which bundles desktop natives; the device
+// build keeps the Android variant.
+configurations.testImplementation {
+    exclude group: 'org.conscrypt', module: 'conscrypt-android'
+}
+
+
 // A standalone PIE child keeps the device-private library outside Android's app linker namespace.
 // It is packaged in nativeLibraryDir and exits/reset its USB status if the app heartbeat stops.
 def pioneerHelperOutput = layout.buildDirectory.dir('generated/pioneerUsb/armeabi-v7a')

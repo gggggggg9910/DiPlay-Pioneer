@@ -7,12 +7,31 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.fail
+import org.junit.Assume
 import org.junit.Test
 
 class AmbientWorkerOwnerLockSymlinkTest {
     private fun tempDir() = Files.createTempDirectory("ambient-lock-symlink").toFile()
 
+    companion object {
+        /** Creating symlinks needs admin rights or Developer Mode on Windows; Linux CI has them. */
+        private val symlinksAvailable: Boolean by lazy {
+            val dir = Files.createTempDirectory("ambient-lock-symlink-probe").toFile()
+            try {
+                Files.createSymbolicLink(File(dir, "probe").toPath(), File(dir, "target").toPath())
+                true
+            } catch (_: IOException) {
+                false
+            } catch (_: UnsupportedOperationException) {
+                false
+            } finally { dir.deleteRecursively() }
+        }
+    }
+
+    private fun assumeSymlinks() = Assume.assumeTrue("this host cannot create symlinks", symlinksAvailable)
+
     @Test fun aPlantedSymlinkIsRefusedAndItsTargetIsNotCreated() {
+        assumeSymlinks()
         val dir = tempDir()
         try {
             val victim = File(dir, "victim")
@@ -27,6 +46,7 @@ class AmbientWorkerOwnerLockSymlinkTest {
     }
 
     @Test fun aSymlinkToAnExistingFileIsRefused() {
+        assumeSymlinks()
         val dir = tempDir()
         try {
             val victim = File(dir, "victim").apply { writeText("keep") }
@@ -41,6 +61,7 @@ class AmbientWorkerOwnerLockSymlinkTest {
     }
 
     @Test fun aRegularFileInsideASymlinkedDirectoryStillLocks() {
+        assumeSymlinks()
         val dir = tempDir()
         try {
             val real = File(dir, "real").apply { mkdir() }

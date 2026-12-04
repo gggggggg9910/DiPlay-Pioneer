@@ -25,18 +25,12 @@ class AirPlayTouchTraceCostTest {
         assertEquals("trace chars built for ${MOVES + 2} touch events", 0, listener.traces.sumOf { it.length })
     }
 
-    @Test fun listenerThatWantsTraceStillGetsTheSameHexDump() {
+    @Test fun listenerThatWantsTraceGetsNoTouchTraceEither() {
+        // The HID path builds no payload text even for a trace-hungry listener: the public
+        // diagnostic sink rejects TRACE lines, so the hex dump would only burn CPU.
         val listener = Recorder(wants = true)
         drag(listener, MOVES)
-        assertEquals(MOVES + 2, listener.traces.size)
-        val first = listener.traces.first()
-        assertTrue(first, first.startsWith("TRACE airplay event tx headers=POST /command RTSP/1.0\r\n"))
-        assertTrue(first, first.contains("CSeq: 1\r\n\r\n bodyHex="))
-        val hex = first.substringAfter("bodyHex=")
-        val body = ByteArray(hex.length / 2) { hex.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
-        val command = BplistCodec.decode(body) as Map<*, *>
-        assertEquals("hidSendReport", command["type"])
-        assertTrue(listener.traces.last().contains("CSeq: ${MOVES + 2}\r\n"))
+        assertEquals(0, listener.traces.size)
     }
 
     private fun drag(listener: AirPlaySessionListener, moves: Int) {

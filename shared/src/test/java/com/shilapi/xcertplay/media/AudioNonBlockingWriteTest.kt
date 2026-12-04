@@ -73,10 +73,11 @@ class AudioNonBlockingWriteTest {
             .setBufferSizeInBytes(16_384).build()
         val type = Class.forName("com.shilapi.xcertplay.media.AudioRenderer")
         val reports = mutableListOf<String>()
-        val renderer = type.declaredConstructors.single { it.parameterCount == 13 }.apply { isAccessible = true }
-            .newInstance(AudioFormat(AudioCodecKind.LPCM, 48_000, 2, 96, "media"), false, false, 0, 0,
+        val renderer = type.declaredConstructors.single { it.parameterCount == 17 }.apply { isAccessible = true }
+            .newInstance(AudioFormat(AudioCodecKind.LPCM, 48_000, 2, 96, "media"),
+                false, EnforcedAudioChannel.NORMAL, false, 0, 0,
                 AudioFocusCoordinator(null, false, false), 0, 300, { message: String -> reports.add(message) },
-                0L, false, null, false)
+                0L, false, null, false, PioneerUsbRoute.USB_TOKEN, false, { false })
         fun set(name: String, value: Any) = type.getDeclaredField(name).apply { isAccessible = true }.set(renderer, value)
         set("track", track)
         set("mappedChannel", AudioChannel.MEDIA)

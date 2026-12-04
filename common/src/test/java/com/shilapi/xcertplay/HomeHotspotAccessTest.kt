@@ -49,6 +49,9 @@ class HomeHotspotAccessTest {
         WritePermission.allowed = false
         PlatformStart.calls.set(0)
         HotspotState.on = false
+        // The fork ships wireless off by default (the field-verified Pioneer configuration); this
+        // test exercises the hotspot start-up flow, so it turns wireless on explicitly.
+        AirPlayPersistence.saveWirelessEnabled(context, true)
         AirPlayPersistence.saveWirelessHotspotMode(context, WirelessHotspotMode.MANUAL)
         AirPlayPersistence.saveManualHotspotSsid(context, "Car 5G")
         AirPlayPersistence.saveManualHotspotPassphrase(context, "12345678")
